@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>🎯 Career Advisor</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body style="font-family: Arial, sans-serif; background-color: #f9f9f9; margin:0; padding:20px;">
+
+  <div style="max-width:700px; margin:auto; background-color:white; padding:25px; border-radius:12px; box-shadow:0 8px 20px rgba(0,0,0,0.1);">
+
+    <h1 style="text-align:center; color:#4285F4;">🎯 Career Advisor</h1>
+    <p style="text-align:center; color:#202124;">Answer scenario questions and discover your skills & suitable careers!</p>
+
+    <!-- Input Section -->
+    <div style="margin-top:20px; padding:15px; background-color:#f1f3f4; border-radius:10px;">
+      <input id="answerInput" type="text" placeholder="Type your scenario answer..." style="width:100%; padding:12px; border-radius:8px; border:1px solid #ddd; font-size:16px;">
+      <div style="margin-top:10px;">
+        <button onclick="addAnswer()" style="padding:10px 20px; background-color:#34A853; color:white; border:none; border-radius:8px; font-weight:bold; cursor:pointer; margin-right:10px;">Add Answer</button>
+        <button onclick="getAdvice()" style="padding:10px 20px; background-color:#4285F4; color:white; border:none; border-radius:8px; font-weight:bold; cursor:pointer;">Get Career Advice</button>
+      </div>
+    </div>
+
+    <!-- Answers Section -->
+    <div style="margin-top:20px; padding:15px; background-color:#fff3e0; border-radius:10px;">
+      <h2 style="color:#FBBC05;">Your Answers</h2>
+      <ul id="answersList" style="list-style: disc; padding-left:20px;"></ul>
+    </div>
+
+    <!-- Advice Section -->
+    <div style="margin-top:20px; padding:15px; background-color:#e8f0fe; border-radius:10px;">
+      <h2 style="color:#EA4335;">💡 Career Advice</h2>
+      <pre id="careerAdvice" style="white-space: pre-wrap; font-size:14px;"></pre>
+    </div>
+
+  </div>
+
+  <!-- Script -->
+  <script>
+    const answers = [];
+    const CAREER_MAP = {
+      creative: ["Graphic Designer", "Content Creator", "UX Designer"],
+      analytical: ["Data Analyst", "Software Engineer", "Financial Analyst"],
+      teamwork: ["Project Manager", "HR Specialist", "Consultant"],
+      leadership: ["Team Lead", "Entrepreneur", "Product Manager"]
+    };
+
+    const SKILL_KEYWORDS = {
+      creative: ["creative", "design", "art", "drawing", "imagination", "innovate"],
+      analytical: ["analyze", "logic", "solve", "numbers", "data", "research"],
+      teamwork: ["team", "collaborate", "help others", "group", "support"],
+      leadership: ["lead", "manage", "organize", "coordinate", "supervise"]
+    };
+
+    function detectSkills(answers) {
+      const detected = new Set();
+      answers.forEach(ans => {
+        const a = ans.toLowerCase();
+        for (let skill in SKILL_KEYWORDS) {
+          SKILL_KEYWORDS[skill].forEach(kw => {
+            if(a.includes(kw)) detected.add(skill);
+          });
+        }
+      });
+      return Array.from(detected);
+    }
+
+    function addAnswer() {
+      const input = document.getElementById("answerInput");
+      const val = input.value.trim();
+      if(val === "") return alert("Please enter an answer!");
+      answers.push(val);
+      const li = document.createElement("li");
+      li.textContent = val;
+      document.getElementById("answersList").appendChild(li);
+      input.value = "";
+    }
+
+    function getAdvice() {
+      if(answers.length === 0) return alert("Add at least one answer!");
+      const skills = detectSkills(answers);
+      let advice = "";
+      if(skills.length === 0){
+        advice = "Could not detect skills. Please provide clearer answers.";
+      } else {
+        advice += "Skills detected: " + skills.join(", ") + "\n\n";
+        let careers = [];
+        let steps = [];
+        skills.forEach(s => {
+          careers = careers.concat(CAREER_MAP[s] || []);
+          steps.push(`Step 1: Work on ${s} projects or courses.`);
+        });
+        advice += "Recommended careers: " + careers.join(", ") + "\n\n";
+        advice += "Next steps:\n" + steps.join("\n");
+      }
+      document.getElementById("careerAdvice").textContent = advice;
+    }
+  </script>
+
+</body>
+</html>
